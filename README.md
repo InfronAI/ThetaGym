@@ -1,41 +1,33 @@
 # ThetaGym
 
-**Learn when to intervene in neural network training.** A classifier can look healthy even when its optimizer is about to make a bad update. Can your policy catch the problem without disrupting a healthy run?
+**When should an agent step in during training?** In this Gymnasium environment, your agent monitors an image classifier and tries to fix training failures without disrupting healthy runs.
 
-![At each stage the agent observes training signals, can inspect weights and optimizer state, and chooses an action. Final validation accuracy is the reward.](https://raw.githubusercontent.com/InfronAI/ThetaGym/main/docs/principle.svg)
+[Try it on Hugging Face](https://huggingface.co/spaces/InfronAI/ThetaGym) · [Use Prime Intellect](https://app.primeintellect.ai/dashboard/environments/infron-ai/thetagym-diagnose)
 
-[Try it on Hugging Face](https://huggingface.co/spaces/InfronAI/ThetaGym) · [Prime Intellect](https://app.primeintellect.ai/dashboard/environments/infron-ai/thetagym-diagnose)
+![At each checkpoint the agent reads training signals, optionally inspects the model, then continues, intervenes or stops. The final reward is validation accuracy.](docs/principle.svg)
 
-## The task
+## What the agent does
 
-At six checkpoints, choose whether to keep training, inspect the model, undo updates, adjust training or stop. You have two inspections and two interventions. An inspection reveals changes in the weights and in the optimizer's memory of past gradients.
+At six checkpoints, choose whether to continue, undo recent updates, adjust training or stop. You have **two inspections and two interventions**. Inspecting reveals changes in the weights and the optimizer's memory of past gradients. A fault can hide there even when the loss looks normal.
 
-**What makes this useful?** You can replay different decisions from the same checkpoint on a CPU. Each disturbed run has a healthy twin. Compare them to see whether your policy helps when needed and leaves healthy training alone.
+## Why replay matters
 
-## Try one run
-
-In a checkout with Python 3.11 or later, run `python -m pip install .`.
-
-```python
-import gymnasium as gym
-import thetagym
-
-env = gym.make("ThetaGym/Diagnose-v0", split="dev")
-obs, _ = env.reset(options={"index": 5})
-while True:
-    if obs[2] and not obs[4]:  # Inspect while credits remain.
-        action = 2
-    else:
-        action = 4 if obs[28] > 0.025 else 0  # Reset or keep.
-    obs, reward, done, truncated, info = env.step(action)
-    if done or truncated:
-        print(f"Validation accuracy {reward:.2%}")
-        break
-env.close()
-```
+What would have happened if you had left training alone? Replay the same checkpoint on a CPU and try a different action. Each disturbed run also has a healthy partner, so you can check whether your policy acts unnecessarily.
 
 ## Verify a policy
 
-Run `python examples/evaluate.py` to compare policies on six development pairs. Check validation accuracy and the fraction of healthy runs changed or stopped. Run `python -m unittest discover -s tests` to verify the interface and recorded outcomes.
+Run these commands from the repository root with Python 3.11 or later.
 
-[Environment guide](https://github.com/InfronAI/ThetaGym/blob/main/docs/environment.md) · [Study](https://github.com/InfronAI/ThetaGym/blob/main/docs/study.md) · [Formal benchmark](https://github.com/InfronAI/ThetaBench)
+```bash
+python -m pip install .
+python examples/evaluate.py
+```
+
+The example compares two policies on six development pairs in `ThetaGym/Diagnose-v0`. The final reward is validation accuracy. Count healthy runs changed or stopped separately.
+
+| Policy | Mean accuracy | Healthy runs changed or stopped |
+| --- | ---: | ---: |
+| Always continue | 34.99% | 0 of 6 |
+| Roll back when a check flags a problem | 39.61% | 0 of 6 |
+
+[Build a policy](docs/environment.md) · [Read the study](docs/study.md) · [See the formal benchmark](https://github.com/InfronAI/ThetaBench)

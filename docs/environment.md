@@ -2,6 +2,28 @@
 
 Import `thetagym` to register `ThetaGym/Diagnose-v0`. The earlier [TrainControl-v0](control.md) keeps its original 36-value interface and 5,120-update horizon. Use Diagnose for new experiments.
 
+## Try a policy
+
+This example inspects the first two checkpoints. It resets the optimizer when the estimated update is large and continues training otherwise. The threshold is illustrative. The [evaluation example](../examples/evaluate.py) uses a different rule that rolls back recent updates.
+
+```python
+import gymnasium as gym
+import thetagym
+
+env = gym.make("ThetaGym/Diagnose-v0", split="dev")
+obs, _ = env.reset(options={"index": 5})
+while True:
+    if obs[2] and not obs[4]:
+        action = 2  # Inspect the model before choosing an action.
+    else:
+        action = 4 if obs[28] > 0.025 else 0  # Reset the optimizer or continue.
+    obs, reward, done, truncated, info = env.step(action)
+    if done or truncated:
+        print(f"Validation accuracy {reward:.2%}")
+        break
+env.close()
+```
+
 ## A training episode
 
 Choose `split="train"` for fitting or `split="dev"` for evaluation. The public tasks cover 10 training pairs and 6 development pairs of CIFAR-10 MLPs trained with Adam or AdamW. Each pair starts with the same initialization. The even index is healthy. The next index has one or more disturbances. Use the index only for evaluation or sampling. A policy should see just the observation.
