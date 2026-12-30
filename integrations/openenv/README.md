@@ -17,7 +17,7 @@ tags:
 
 Can you catch an optimizer failure before the loss changes? Monitor six training stages, inspect twice and make up to two changes. Each episode replays a real CIFAR-10 training run.
 
-![Observe, inspect weights and optimizer state, then choose an action.](https://raw.githubusercontent.com/InfronAI/ThetaGym/main/docs/principle.svg)
+![Observe, inspect weights and optimizer state, then choose an action.](https://cdn.jsdelivr.net/gh/InfronAI/ThetaGym@v1.1.0/docs/principle.svg)
 
 ## Play
 

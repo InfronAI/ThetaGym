@@ -28,11 +28,19 @@ def main():
             errors.append(f"{name}:{line} Translate the release text into English.")
 
     diagram = "docs/principle.svg"
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    if diagram not in paths or not re.search(r"!\[[^\]]+\]\(docs/principle\.svg\)", readme):
-        errors.append("README.md needs the tracked concept diagram and a text description.")
+    if diagram not in paths:
+        errors.append("The concept diagram is missing.")
     else:
         ElementTree.parse(ROOT / diagram)
+
+    # GitHub proxies external images. Relative image sources redirect to the raw host.
+    image = re.compile(
+        r"!\[[^\]]+\]\(https://cdn\.jsdelivr\.net/gh/InfronAI/ThetaGym"
+        r"@v[0-9]+\.[0-9]+\.[0-9]+/docs/principle\.svg\)"
+    )
+    for name in ("README.md", "integrations/openenv/README.md", "integrations/prime/README.md"):
+        if name not in paths or not image.search((ROOT / name).read_text(encoding="utf-8")):
+            errors.append(f"{name} needs a versioned concept diagram with descriptive alt text.")
     if errors:
         sys.exit("\n".join(errors))
     print(f"Checked {len(paths)} tracked files and the README diagram.")

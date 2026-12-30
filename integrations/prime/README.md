@@ -2,7 +2,7 @@
 
 Control an image classifier at six training checkpoints. Spend up to two inspections to detect hidden optimizer faults and up to two changes to correct them. The environment replays 32 public training trees locally. No model weights or hosted inference service are required for replay.
 
-![Observe the training run and choose when to inspect weights and optimizer moments.](https://raw.githubusercontent.com/InfronAI/ThetaGym/main/docs/principle.svg)
+![Observe the training run and choose when to inspect weights and optimizer moments.](https://cdn.jsdelivr.net/gh/InfronAI/ThetaGym@v1.1.0/docs/principle.svg)
 
 ## Verifiers v1
 

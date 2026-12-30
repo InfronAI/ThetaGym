@@ -4,7 +4,7 @@
 
 [Try it on Hugging Face](https://huggingface.co/spaces/InfronAI/ThetaGym) · [Use Prime Intellect](https://app.primeintellect.ai/dashboard/environments/infron-ai/thetagym-diagnose)
 
-![At each checkpoint the agent reads training signals, optionally inspects the model, then continues, intervenes or stops. The final reward is validation accuracy.](docs/principle.svg)
+[![At each checkpoint the agent reads training signals, optionally inspects the model, then continues, intervenes or stops. The final reward is validation accuracy.](https://cdn.jsdelivr.net/gh/InfronAI/ThetaGym@v1.1.0/docs/principle.svg)](docs/principle.svg)
 
 ## What the agent does
 
