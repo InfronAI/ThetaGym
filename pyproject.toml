@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "thetagym"
-version = "1.0.0"
+version = "1.1.0"
 description = "A Gymnasium environment for weight-aware control of neural network training"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -23,11 +23,11 @@ Documentation = "https://github.com/InfronAI/ThetaGym/blob/main/docs/environment
 Issues = "https://github.com/InfronAI/ThetaGym/issues"
 
 [project.optional-dependencies]
-live = ["torch>=2.9.1", "pyarrow>=18", "Pillow>=10"]
+live = ["torch>=2.9.1", "pyarrow>=18", "Pillow>=10", "scipy>=1.14"]
 rl = ["stable-baselines3>=2.7"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-thetagym = ["data/*.json"]
+thetagym = ["data/*.json", "diagnose/data/*.json"]

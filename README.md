@@ -1,28 +1,32 @@
 # ThetaGym
 
-**Teach a policy when to intervene in neural network training.**
+**Learn when to intervene in neural network training.** A classifier can look healthy even when its optimizer is about to make a bad update. Can your policy catch the problem without disrupting a healthy run?
 
-At six checkpoints, the agent sees how a classifier is learning. It can keep training, inspect weight changes, undo updates, adjust the optimizer, clip gradients, restore a checkpoint or stop. It has two inspections and two interventions per run.
+![At each stage the agent observes training signals, can inspect weights and optimizer state, and chooses an action. Final validation accuracy is the reward.](https://raw.githubusercontent.com/InfronAI/ThetaGym/main/docs/principle.svg)
 
-![The agent observes training, can inspect the weights, and chooses an action. Each decision leads to a new state or a final validation reward.](https://raw.githubusercontent.com/InfronAI/ThetaGym/main/docs/principle.svg)
+[Try it on Hugging Face](https://huggingface.co/spaces/InfronAI/ThetaGym) · [Prime Intellect](https://app.primeintellect.ai/dashboard/environments/infron-ai/thetagym-diagnose)
 
-## Why train here?
+## The task
 
-The environment replays real training branches. You can try different actions from the same checkpoint on a CPU without retraining the network each time. A paired healthy run shows whether a policy changes training unnecessarily. Optional live mode runs the updates in PyTorch.
+At six checkpoints, choose whether to keep training, inspect the model, undo updates, adjust training or stop. You have two inspections and two interventions. An inspection reveals changes in the weights and in the optimizer's memory of past gradients.
 
-## Try one episode
+**What makes this useful?** You can replay different decisions from the same checkpoint on a CPU. Each disturbed run has a healthy twin. Compare them to see whether your policy helps when needed and leaves healthy training alone.
 
-From a checkout, run `python -m pip install .` with Python 3.11 or later.
+## Try one run
+
+In a checkout with Python 3.11 or later, run `python -m pip install .`.
 
 ```python
 import gymnasium as gym
 import thetagym
 
-env = gym.make("ThetaGym/TrainControl-v0", split="dev")
-obs, _ = env.reset(options={"index": 1})
-obs, _, _, _, _ = env.step(2)  # Inspect weight changes.
+env = gym.make("ThetaGym/Diagnose-v0", split="dev")
+obs, _ = env.reset(options={"index": 5})
 while True:
-    action = 1 if obs[11] > 0.05 else 0  # Undo a loss spike, otherwise keep.
+    if obs[2] and not obs[4]:  # Inspect while credits remain.
+        action = 2
+    else:
+        action = 4 if obs[28] > 0.025 else 0  # Reset or keep.
     obs, reward, done, truncated, info = env.step(action)
     if done or truncated:
         print(f"Validation accuracy {reward:.2%}")
@@ -30,8 +34,8 @@ while True:
 env.close()
 ```
 
-## How to verify a policy
+## Verify a policy
 
-Run `python examples/evaluate.py` to compare two policies on six development pairs. Report final validation accuracy and the share of healthy runs changed or stopped. Run `python -m unittest discover -s tests` to check the Gymnasium API and every recorded outcome.
+Run `python examples/evaluate.py` to compare policies on six development pairs. Check validation accuracy and the fraction of healthy runs changed or stopped. Run `python -m unittest discover -s tests` to verify the interface and recorded outcomes.
 
-[Environment guide](https://github.com/InfronAI/ThetaGym/blob/main/docs/environment.md) · [Study report](https://github.com/InfronAI/ThetaGym/blob/main/docs/study.md) · [Formal evaluation with ThetaBench](https://github.com/InfronAI/ThetaBench)
+[Environment guide](https://github.com/InfronAI/ThetaGym/blob/main/docs/environment.md) · [Study](https://github.com/InfronAI/ThetaGym/blob/main/docs/study.md) · [Formal benchmark](https://github.com/InfronAI/ThetaBench)

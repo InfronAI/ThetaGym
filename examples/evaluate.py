@@ -8,14 +8,22 @@ import thetagym
 def fixed(x):
     if x[0] in (1, 4) and x[2] > 0 and not x[4]:
         return 2
-    return int(x[11] > 0.05 or x[21] > 0.75 or x[22] > 0.5)
+    return int(
+        x[11] > 0.055
+        or x[20] > 2.4
+        or x[23] > 0.60
+        or x[24] > 0.45
+        or x[26] > 1.65
+        or x[27] > 2.0
+        or x[28] > 0.025
+    )
 
 
 def evaluate(policy, split="dev"):
-    env = gym.make("ThetaGym/TrainControl-v0", split=split)
+    env = gym.make("ThetaGym/Diagnose-v0", split=split)
     accuracy, healthy, queries = [], [], []
     try:
-        for index in range(12 if split == "dev" else 16):
+        for index in range(12 if split == "dev" else 20):
             x, _ = env.reset(options={"index": index})
             while True:
                 x, reward, done, truncated, info = env.step(policy(x))

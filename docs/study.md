@@ -1,29 +1,29 @@
-# ThetaGym · Learning when to intervene during neural network training
+# ThetaGym 1.1 · Diagnosing optimizer failures from paired training runs
 
-Technical report · Version 1.0 · Public research release
+Technical report · Public environment study
 
 ## Question
 
-Can we compare training decisions cheaply while preserving the consequences of each action? Ordinary logs only show what the original controller did. A fresh run for every policy is expensive. ThetaGym stores alternative outcomes from shared training checkpoints and provides the same interface for replay and live training.
+Could two runs show the same predictions and weight changes but need different decisions? Adam stores a running estimate of gradients and squared gradients. Corrupting those estimates can leave the current classifier intact and damage the next update. A useful test should distinguish a controller that spots this fault from one that rolls back every run.
 
-## Construction
+## Design
 
-We used the [CIFAR-10 training split](https://huggingface.co/datasets/uoft-cs/cifar10), with 45,833 images for updates and 4,167 reserved for validation. Each MLP receives 4,704 initial updates, six stages of 64 updates and a tail of 32. For each seed we recorded a healthy trajectory and a matched trajectory with one or more disturbances. Eight seed pairs form the training split and six separate pairs form development.
+We recorded training branches of CIFAR-10 MLPs after 2,144 common updates. Each of six stages has a decision point. Two inspections reveal aligned weight and moment changes. Two interventions allow the controller to change training. At most 2,560 updates are executed. For each seed, the clean and disturbed runs start identically.
 
-Each tree stores 81 decision states and 487 terminal action paths. Inspecting weights changes visibility without branching the physical model. After two interventions, the model finishes without further decisions. The observation excludes the disturbance labels.
+There are 10 training pairs and 6 development pairs, with 81 decision states and 487 terminal paths per episode. We checked all 15,584 paths against the benchmark. On CPU, we repeated development runs 5 and 7 with real training. Observations and rewards matched replay for those trajectories. Disturbances that follow earlier faults can already differ from the clean twin, so the hidden-moment test compares the first fault only.
 
-## Checks and results
+## Results
 
-The replay tests visit all 13,636 terminal paths. We also reran development index 1 on CPU with actions inspect, keep, undo, inspect and halve learning rate. Its observations and terminal accuracy of 49.268% matched replay on the reference machine. One live comparison gives limited evidence of numerical reproducibility across machines.
-
-| Development policy | Validation accuracy | Healthy intervention rate |
+| Policy | Development accuracy | Healthy runs changed or stopped |
 | --- | ---: | ---: |
-| Always keep | 46.256% | 0% |
-| Fixed inspections and rollback | 49.012% | 0% |
-| PPO tutorial, one seed | 51.962% | 100% |
+| Always keep | 34.987% | 0 of 6 |
+| Threshold rollback with two inspection opportunities | 39.607% | 0 of 6 |
+| PPO tutorial, seed 801 | 48.668% | 6 of 6 |
 
-The fixed rule inspects stages two and five and rolls back on a loss spike or large parameter movement. PPO trained for 4,096 steps with seed 801 and a terminal accuracy reward. It achieved a higher average but changed all six healthy runs. The comparison illustrates why accuracy and intervention rate should be reported together.
+The tutorial optimizes validation accuracy over 4,096 policy training steps. Every healthy run was affected. A policy selected on accuracy alone can therefore miss the intended constraint. Rerun the examples in the [guide](environment.md). Results from a single policy seed are illustrative.
 
 ## Limitations
 
-The small public trees can be memorized. These results describe six development pairs, with no claim of generalization to other architectures. Use hidden schedules and additional model families for a confirmatory study. The [evaluation guide](environment.md) describes the replay, PPO and live checks. This technical report has not undergone independent peer review.
+The public data can be memorized and cover only small classifiers. A policy can exploit access to environment internals. The separate [ThetaBench study](https://github.com/InfronAI/ThetaBench/blob/main/docs/study.md) uses hidden schedules and additional architectures. The two releases use different horizons and disturbances. See the [1.0 study](study-1.0.md) for the original task.
+
+This technical report has not undergone external peer review.

@@ -2,17 +2,17 @@
 
 import numpy as np
 import torch
-from thetagym import TrainControl
+from thetagym import DiagnoseEnv
 
 if __name__ == "__main__":
     torch.set_num_threads(1)
-    live = TrainControl("dev", backend="live")
-    replay = TrainControl("dev")
+    live = DiagnoseEnv("dev", backend="live")
+    replay = DiagnoseEnv("dev")
     try:
-        for action in [None, 2, 0, 1, 2, 3]:
+        for action in [None, 2, 0, 0, 2, 1, 0, 0, 0]:
 
             def run(env):
-                return env.reset(options={"index": 1}) if action is None else env.step(action)
+                return env.reset(options={"index": 5}) if action is None else env.step(action)
 
             x, *result = run(live)
             y, *reference = run(replay)

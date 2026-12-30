@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thetagym-diagnose"
+version = "1.1.0"
+requires-python = ">=3.12"
+license = "MIT"
+readme = "README.md"
+description = "Control neural network training with two inspections and two interventions"
+dependencies = ["verifiers>=0.5.2,<0.6", "numpy>=2,<3", "gymnasium>=1,<2"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["thetagym_diagnose*"]
+
+[tool.setuptools.package-data]
+thetagym_diagnose = ["core/diagnose/data/*.json"]

@@ -1,2 +1,3 @@
 include docs/*.svg docs/*.md
 include tests/*.py examples/*.py
+recursive-include integrations *.py *.md *.toml *.yaml *.json Dockerfile

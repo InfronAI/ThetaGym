@@ -8,7 +8,7 @@ from evaluate import evaluate
 
 if __name__ == "__main__":
     set_random_seed(801)
-    env = gym.make("ThetaGym/TrainControl-v0", split="train")
+    env = gym.make("ThetaGym/Diagnose-v0", split="train")
     model = PPO("MlpPolicy", env, seed=801, n_steps=128, batch_size=64, device="cpu")
     model.learn(total_timesteps=4096)
     env.close()
