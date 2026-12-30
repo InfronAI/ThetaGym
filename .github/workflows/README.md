@@ -1,3 +1,5 @@
-# Publishing
+# Package checks
 
-The release workflow uses PyPI Trusted Publishing for `thetagym` with owner `InfronAI`, repository `ThetaGym`, workflow `publish.yml` and environment `pypi`. Dispatch it on the main branch after the version and tests have been checked. Each version can only be published once.
+The test workflow builds the wheel and source archive, checks their metadata, installs the wheel and runs the tests and evaluation example on Python 3.11, 3.12 and 3.13.
+
+Download versioned packages and checksums from [GitHub Releases](https://github.com/InfronAI/ThetaGym/releases).
