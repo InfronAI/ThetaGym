@@ -1,0 +1,2 @@
+include docs/*.svg docs/*.md
+include tests/*.py examples/*.py
